@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Game Mitigasi Bencana SMK X</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;800&display=swap');
+        
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-image: url('https://i.imgur.com/2HowQfo.jpeg');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            min-height: screen;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Overlay untuk menjaga keterbacaan di atas background image */
+        .bg-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(15, 23, 42, 0.6); /* Gelap transparan */
+            z-index: -1;
+        }
+
+        .card-anim {
+            transition: all 0.3s ease;
+        }
+        .card-anim:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+        }
+
+        .progress-bar {
+            transition: width 0.5s linear;
+        }
+
+        .shake {
+            animation: shake 0.5s infinite;
+        }
+
+        @keyframes shake {
+            0% { transform: translate(1px, 1px) rotate(0deg); }
+            10% { transform: translate(-1px, -2px) rotate(-1deg); }
+            20% { transform: translate(-3px, 0px) rotate(1deg); }
+            30% { transform: translate(3px, 2px) rotate(0deg); }
+            40% { transform: translate(1px, -1px) rotate(1deg); }
+            50% { transform: translate(-1px, 2px) rotate(-1deg); }
+            60% { transform: translate(-3px, 1px) rotate(0deg); }
+            70% { transform: translate(3px, 1px) rotate(-1deg); }
+            80% { transform: translate(-1px, -1px) rotate(1deg); }
+            90% { transform: translate(1px, 2px) rotate(0deg); }
+            100% { transform: translate(1px, -2px) rotate(-1deg); }
+        }
+    </style>
+</head>
+<body class="p-4">
+
+    <!-- Gelap transparan agar gambar background tidak mengganggu teks -->
+    <div class="bg-overlay"></div>
+
+    <!-- Audio Element -->
+    <audio id="bg-music" loop>
+        <source src="https://github.com/yesisugrini-glitch/Lagu-gameku/raw/refs/heads/main/Hazard_Clear.mp3" type="audio/mpeg">
+    </audio>
+
+    <!-- Game Container -->
+    <div id="game-container" class="bg-white/95 backdrop-blur-sm w-full max-w-2xl rounded-3xl shadow-2xl overflow-hidden relative border-4 border-blue-200 flex flex-col min-h-[550px]">
+        
+        <!-- Dashboard Header -->
+        <div id="dashboard" class="hidden bg-blue-600 p-4 text-white">
+            <div class="flex justify-between items-center mb-2">
+                <div class="text-xs uppercase opacity-80">
+                    <span id="display-mode" class="font-bold">MODE</span> | <span id="display-name">Siswa</span>
+                </div>
+                <div class="bg-white text-blue-600 px-3 py-0.5 rounded-full font-bold text-sm shadow-inner">
+                    Skor: <span id="score-display">0</span>
+                </div>
+            </div>
+            <div id="timer-container" class="flex items-center gap-3">
+                <span class="text-xs font-bold uppercase">Waktu</span>
+                <div class="flex-1 bg-blue-800 rounded-full h-3 overflow-hidden border border-blue-400">
+                    <div id="timer-bar" class="bg-yellow-400 h-full w-full progress-bar"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Content Area -->
+        <div class="flex-grow flex flex-col justify-center relative">
+            
+            <!-- Screen: Welcome & Identity -->
+            <div id="screen-start" class="p-8 text-center">
+                <div class="text-6xl mb-6">🌋</div>
+                <h1 class="text-3xl font-extrabold text-gray-800 mb-2">Waspada & Tangguh!</h1>
+                <p class="text-blue-600 font-bold mb-4">Mitigasi Bencana SMK</p>
+                <p class="text-gray-600 mb-6 font-medium text-sm">Masukkan identitasmu untuk mengakses menu:</p>
+                
+                <div class="max-w-xs mx-auto space-y-4 mb-8">
+                    <input type="text" id="input-name" placeholder="Nama Lengkap" class="w-full px-4 py-3 rounded-xl border-2 border-blue-100 focus:border-blue-500 focus:outline-none transition-all">
+                    <input type="text" id="input-class" placeholder="Kelas (Contoh: X TKJ 1)" class="w-full px-4 py-3 rounded-xl border-2 border-blue-100 focus:border-blue-500 focus:outline-none transition-all">
+                </div>
+
+                <button onclick="checkIdentity()" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-4 px-10 rounded-2xl text-xl shadow-lg transform active:scale-95 transition-all w-full md:w-auto">
+                    MASUK KE MENU
+                </button>
+            </div>
+
+            <!-- Screen: Main Menu -->
+            <div id="screen-menu" class="hidden p-8 text-center">
+                <h2 class="text-2xl font-bold text-gray-800 mb-8 uppercase tracking-widest">Menu Utama</h2>
+                <div class="grid grid-cols-1 gap-4 max-w-sm mx-auto">
+                    <button onclick="showTujuan()" class="card-anim bg-blue-50 p-4 rounded-2xl border-2 border-blue-200 text-blue-800 font-bold flex items-center justify-between">
+                        <span>🎯 Tujuan Pembelajaran</span>
+                        <span>➔</span>
+                    </button>
+                    <button onclick="startSession('soal')" class="card-anim bg-purple-50 p-4 rounded-2xl border-2 border-purple-200 text-purple-800 font-bold flex items-center justify-between">
+                        <span>📝 Latihan Soal</span>
+                        <span>➔</span>
+                    </button>
+                    <button onclick="startSession('game')" class="card-anim bg-green-50 p-4 rounded-2xl border-2 border-green-200 text-green-800 font-bold flex items-center justify-between">
+                        <span>🎮 Game Mitigasi</span>
+                        <span>➔</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Screen: Tujuan Pembelajaran -->
+            <div id="screen-tujuan" class="hidden p-8">
+                <h2 class="text-2xl font-bold text-gray-800 mb-4 text-center">🎯 Tujuan Pembelajaran</h2>
+                <div class="bg-blue-50 p-6 rounded-2xl text-gray-700 space-y-3 text-sm leading-relaxed border border-blue-100">
+                    <p>Setelah mengikuti pembelajaran ini, siswa SMK diharapkan:</p>
+                    <ul class="list-disc ml-5 space-y-2">
+                        <li>Memahami konsep dasar mitigasi bencana alam.</li>
+                        <li>Dapat menentukan tindakan penyelamatan diri yang tepat.</li>
+                        <li>Memiliki kesiapsiagaan menghadapi situasi darurat di lingkungan sekolah/industri.</li>
+                    </ul>
+                </div>
+                <button onclick="showMenu()" class="mt-6 w-full bg-gray-800 text-white py-3 rounded-xl font-bold">Kembali ke Menu</button>
+            </div>
+
+            <!-- Screen: Game/Latihan Content -->
+            <div id="screen-game" class="hidden p-6">
+                <div id="scenario-box" class="mb-6">
+                    <h2 id="scenario-title" class="text-2xl font-bold text-gray-800 mb-2 italic"></h2>
+                    <p id="scenario-desc" class="text-gray-600 bg-blue-50 p-4 rounded-xl border-l-4 border-blue-500"></p>
+                </div>
+                <div id="options-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+            </div>
+
+            <!-- Screen: Feedback -->
+            <div id="screen-feedback" class="hidden p-8 text-center">
+                <div id="feedback-icon" class="text-7xl mb-4"></div>
+                <h2 id="feedback-title" class="text-3xl font-bold mb-4"></h2>
+                <p id="feedback-text" class="text-gray-600 text-lg mb-8"></p>
+                <button onclick="nextScenario()" class="bg-green-600 hover:bg-green-700 text-white font-bold py-3 px-8 rounded-xl">Lanjut</button>
+            </div>
+
+            <!-- Screen: End Result -->
+            <div id="screen-end" class="hidden p-8 text-center">
+                <div class="text-6xl mb-4">🏆</div>
+                <h2 class="text-3xl font-bold text-gray-800 mb-2">Selesai!</h2>
+                <p id="end-message" class="text-gray-600 mb-6"></p>
+                <div class="bg-blue-50 p-6 rounded-2xl mb-8 border-2 border-blue-100">
+                    <span class="block text-gray-500 uppercase text-xs font-bold mb-1">Skor Akhir</span>
+                    <span id="final-score" class="text-5xl font-black text-blue-600">0</span>
+                </div>
+                <button onclick="showMenu()" class="bg-gray-800 hover:bg-black text-white font-bold py-3 px-8 rounded-xl">Kembali ke Menu Utama</button>
+            </div>
+        </div>
+
+        <!-- Copyright Footer -->
+        <div class="bg-gray-50/80 border-t border-gray-100 p-3 text-center">
+            <p class="text-xs text-gray-500 font-bold tracking-widest uppercase">© 2024 @sugrini31 - Edukasi Mitigasi Bencana SMK</p>
+        </div>
+
+    </div>
+
+    <!-- Alert Modal -->
+    <div id="custom-modal" class="fixed inset-0 bg-black/50 flex items-center justify-center hidden z-50 p-4">
+        <div class="bg-white rounded-2xl p-6 max-w-sm w-full shadow-2xl text-center">
+            <p id="modal-msg" class="font-semibold text-lg text-gray-800 mb-4"></p>
+            <button onclick="closeModal()" class="w-full bg-blue-600 text-white py-3 rounded-xl font-bold">Mengerti</button>
+        </div>
+    </div>
+
+    <script>
+        const scenarios = [
+            {
+                title: "🚨 Gempa Bumi!",
+                desc: "Guncangan hebat terjadi saat kamu di bengkel SMK. Apa tindakan utamamu?",
+                options: [
+                    { text: "Berlindung di bawah meja", correct: true, msg: "Benar! Lindungi kepala dan leher Anda segera dari reruntuhan." },
+                    { text: "Lari ke lift", correct: false, msg: "Bahaya! Lift bisa macet akibat gempa dan Anda terjebak." },
+                    { text: "Diam saja", correct: false, msg: "Diam bukan pilihan, segera cari perlindungan 'Drop, Cover, Hold on'!" },
+                    { text: "Terjun dari jendela", correct: false, msg: "Sangat berbahaya! Jendela kaca mudah pecah dan melukaimu." }
+                ],
+                type: "quake"
+            },
+            {
+                title: "🌊 Banjir Bandang!",
+                desc: "Air naik dengan cepat di area parkir sekolah. Apa yang harus diamankan terlebih dahulu?",
+                options: [
+                    { text: "Sumber Listrik", correct: true, msg: "Benar! Matikan listrik segera untuk mencegah sengatan listrik fatal." },
+                    { text: "Barang Elektronik", correct: false, msg: "Keselamatan nyawa lebih penting daripada alat praktik." },
+                    { text: "Ijazah di dalam tas", correct: false, msg: "Utamakan keselamatan diri sebelum memikirkan dokumen fisik." },
+                    { text: "Menunggu di luar saja", correct: false, msg: "Segera cari tempat yang lebih tinggi sebelum arus membesar!" }
+                ],
+                type: "flood"
+            },
+            {
+                title: "🔥 Kebakaran Lab!",
+                desc: "Asap mulai memenuhi ruangan kelas akibat korsleting. Bagaimana cara Anda keluar?",
+                options: [
+                    { text: "Merangkak di bawah asap", correct: true, msg: "Benar! Udara bersih berada di bagian bawah lantai." },
+                    { text: "Lari sambil berdiri", correct: false, msg: "Asap panas di atas sangat beracun dan mematikan jika terhirup." },
+                    { text: "Berteriak minta tolong", correct: false, msg: "Hemat oksigenmu, fokus merangkak ke jalan keluar." },
+                    { text: "Menutup pintu rapat", correct: false, msg: "Jangan mengunci diri, cari pintu darurat segera!" }
+                ],
+                type: "fire"
+            },
+            {
+                title: "🌋 Gunung Meletus!",
+                desc: "Hujan abu vulkanik sedang turun di sekolah. Apa perlengkapan wajibmu?",
+                options: [
+                    { text: "Masker & Kacamata", correct: true, msg: "Benar! Abu vulkanik bersifat tajam dan panas bagi mata & paru-paru." },
+                    { text: "Payung kain biasa", correct: false, msg: "Abu halus tetap bisa menembus pori-pori kain payung." },
+                    { text: "Topi anyaman", correct: false, msg: "Kurang efektif melindungi sistem pernapasan Anda." },
+                    { text: "Jas hujan plastik", correct: false, msg: "Membantu tubuh, tapi masker tetap yang paling krusial." }
+                ],
+                type: "volcano"
+            }
+        ];
+
+        let currentScenarioIndex = 0;
+        let score = 0;
+        let timer;
+        let timeLeft = 100;
+        let userName = "";
+        let userClass = "";
+        let currentMode = ""; 
+
+        const allScreens = ['screen-start', 'screen-menu', 'screen-tujuan', 'screen-game', 'screen-feedback', 'screen-end'];
+
+        function hideAllScreens() {
+            allScreens.forEach(s => document.getElementById(s).classList.add('hidden'));
+            document.getElementById('dashboard').classList.add('hidden');
+        }
+
+        function checkIdentity() {
+            userName = document.getElementById('input-name').value;
+            userClass = document.getElementById('input-class').value;
+            if (userName.trim() === "" || userClass.trim() === "") {
+                showModal("Silakan masukkan Nama dan Kelas!");
+                return;
+            }
+            document.getElementById('display-name').innerText = userName;
+            document.getElementById('bg-music').play().catch(() => {});
+            showMenu();
+        }
+
+        function showMenu() {
+            hideAllScreens();
+            document.getElementById('screen-menu').classList.remove('hidden');
+            document.getElementById('game-container').classList.remove('shake');
+            clearInterval(timer);
+        }
+
+        function showTujuan() {
+            hideAllScreens();
+            document.getElementById('screen-tujuan').classList.remove('hidden');
+        }
+
+        function startSession(mode) {
+            hideAllScreens();
+            currentMode = mode;
+            currentScenarioIndex = 0;
+            score = 0;
+            document.getElementById('score-display').innerText = "0";
+            document.getElementById('display-mode').innerText = mode === 'soal' ? 'LATIHAN SOAL' : 'GAME SIMULASI';
+            
+            document.getElementById('dashboard').classList.remove('hidden');
+            if (mode === 'soal') {
+                document.getElementById('timer-container').classList.add('invisible');
+            } else {
+                document.getElementById('timer-container').classList.remove('invisible');
+            }
+
+            document.getElementById('screen-game').classList.remove('hidden');
+            loadScenario();
+        }
+
+        function loadScenario() {
+            const scenario = scenarios[currentScenarioIndex];
+            document.getElementById('scenario-title').innerText = scenario.title;
+            document.getElementById('scenario-desc').innerText = scenario.desc;
+            
+            const grid = document.getElementById('options-grid');
+            grid.innerHTML = '';
+            
+            scenario.options.forEach(opt => {
+                const btn = document.createElement('button');
+                btn.className = "card-anim p-4 bg-white border-2 border-blue-100 rounded-2xl text-left hover:border-blue-500 font-medium text-gray-700 flex items-center gap-3";
+                btn.innerHTML = `<span class="bg-blue-100 text-blue-600 w-8 h-8 flex items-center justify-center rounded-full text-xs font-bold shrink-0">✔</span> ${opt.text}`;
+                btn.onclick = () => checkAnswer(opt);
+                grid.appendChild(btn);
+            });
+
+            if(currentMode === 'game' && scenario.type === 'quake') {
+                document.getElementById('game-container').classList.add('shake');
+            } else {
+                document.getElementById('game-container').classList.remove('shake');
+            }
+
+            if (currentMode === 'game') startTimer();
+        }
+
+        function startTimer() {
+            clearInterval(timer);
+            timeLeft = 100;
+            updateTimerBar();
+            timer = setInterval(() => {
+                timeLeft -= 1.5;
+                updateTimerBar();
+                if (timeLeft <= 0) {
+                    clearInterval(timer);
+                    showFeedback(false, "Waktu habis! Dalam keadaan darurat, kecepatan adalah kunci keselamatan.");
+                }
+            }, 200);
+        }
+
+        function updateTimerBar() {
+            document.getElementById('timer-bar').style.width = timeLeft + "%";
+        }
+
+        function checkAnswer(option) {
+            clearInterval(timer);
+            if (option.correct) {
+                score += 25;
+                document.getElementById('score-display').innerText = score;
+                showFeedback(true, option.msg);
+            } else {
+                showFeedback(false, option.msg);
+            }
+        }
+
+        function showFeedback(isCorrect, message) {
+            hideAllScreens();
+            document.getElementById('dashboard').classList.remove('hidden');
+            document.getElementById('screen-feedback').classList.remove('hidden');
+            
+            const icon = document.getElementById('feedback-icon');
+            const title = document.getElementById('feedback-title');
+            const text = document.getElementById('feedback-text');
+
+            if (isCorrect) {
+                icon.innerText = "🌟";
+                title.innerText = "Bagus!";
+                title.className = "text-3xl font-bold mb-4 text-green-600";
+                text.innerText = message;
+            } else {
+                icon.innerText = "⚠️";
+                title.innerText = "Kurang Tepat";
+                title.className = "text-3xl font-bold mb-4 text-orange-600";
+                text.innerText = message;
+            }
+        }
+
+        function nextScenario() {
+            currentScenarioIndex++;
+            if (currentScenarioIndex < scenarios.length) {
+                hideAllScreens();
+                document.getElementById('dashboard').classList.remove('hidden');
+                document.getElementById('screen-game').classList.remove('hidden');
+                loadScenario();
+            } else {
+                showEndScreen();
+            }
+        }
+
+        function showEndScreen() {
+            hideAllScreens();
+            document.getElementById('screen-end').classList.remove('hidden');
+            document.getElementById('final-score').innerText = score;
+            const modeName = currentMode === 'soal' ? 'Latihan Soal' : 'Game Simulasi';
+            document.getElementById('end-message').innerText = `Selamat ${userName}! Kamu telah menyelesaikan ${modeName} dengan sukses. Tetap waspada!`;
+        }
+
+        function showModal(msg) {
+            document.getElementById('modal-msg').innerText = msg;
+            document.getElementById('custom-modal').classList.remove('hidden');
+        }
+
+        function closeModal() {
+            document.getElementById('custom-modal').classList.add('hidden');
+        }
+    </script>
+</body>
+</html>
